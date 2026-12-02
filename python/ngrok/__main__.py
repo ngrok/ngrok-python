@@ -183,11 +183,18 @@ async def bind(parser, args):
 
 
 def main(args):
-    logging.basicConfig(level=logging.INFO)
-
     # argument parsing
     parser = ngrok_parser.get_parser()
     args, unknown = parser.parse_known_args()
+
+    level_name = (args.log_level or "INFO").upper()
+    log_level = getattr(logging, level_name, logging.INFO)
+    ngrok_logger = logging.getLogger("ngrok")
+    ngrok_logger.setLevel(log_level)
+    if not ngrok_logger.handlers and not logging.getLogger().handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
+        ngrok_logger.addHandler(handler)
 
     # validation
     if args.config:

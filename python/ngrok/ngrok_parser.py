@@ -24,6 +24,11 @@ def get_parser():
         "--session-metadata",
         help="Configures the opaque, machine-readable metadata string for this session.",
     )
+    parser.add_argument(
+        "--log-level",
+        default="INFO",
+        help="Set the logging level for the ngrok logger (DEBUG, INFO, WARNING, ERROR, CRITICAL).",
+    )
 
     # ngrok listener options
     parser.add_argument(
