@@ -36,3 +36,8 @@ build-backend = "maturin"
 
 [tool.maturin]
 python-source = "python"
+
+# For `make testcov`. Codecov needs paths relative to the repository root.
+[tool.coverage.run]
+source_pkgs = ["ngrok"]
+relative_files = true

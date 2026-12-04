@@ -59,6 +59,8 @@ def configure_listener(session, args):
             args.allow_domains,
             args.scopes,
         )
+    if args.pooling_enabled:
+        builder.pooling_enabled(True)
     if args.proxy_proto:
         builder.proxy_proto(args.proxy_proto)
     if args.remove_request_header:
@@ -75,6 +77,9 @@ def configure_listener(session, args):
             builder.response_header(header[0], header[1])
     if args.scheme:
         builder.scheme(args.scheme)
+    if args.traffic_policy:
+        with open(args.traffic_policy, "r", encoding="utf-8") as policy:
+            builder.traffic_policy(policy.read())
     if args.webhook_verification:
         builder.webhook_verification(
             args.webhook_verification[0], args.webhook_verification[1]

@@ -83,6 +83,12 @@ def get_parser():
     )
     parser.add_argument("--scopes", action="append", help="OAuth/OIDC configuration.")
     parser.add_argument(
+        "--pooling-enabled",
+        action="store_true",
+        help="Enables endpoint pooling for this listener, so multiple listeners can share one "
+        "url with load-balanced routing instead of colliding.",
+    )
+    parser.add_argument(
         "--proxy-proto",
         choices=["", "1", "2"],
         help="The version of PROXY protocol to use with this listener “1”, “2”, or “” if not using.",
@@ -115,6 +121,11 @@ def get_parser():
         "--scheme",
         choices=["HTTPS", "HTTP"],
         help="The scheme that this edge should use. Defaults to HTTPS.",
+    )
+    parser.add_argument(
+        "--traffic-policy",
+        help="Filename of a Traffic Policy document (YAML or JSON) to apply to this listener. "
+        "See https://ngrok.com/docs/traffic-policy/.",
     )
     parser.add_argument(
         "--webhook-verification",
