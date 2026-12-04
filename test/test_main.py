@@ -1,7 +1,14 @@
+from contextlib import redirect_stderr
+import io
+import logging
+import ngrok
 from ngrok import __main__, ngrok_parser
 import os
+import subprocess
+import sys
 import tempfile
 import unittest
+from unittest import mock
 
 
 class TestNgrokMain(unittest.IsolatedAsyncioTestCase):
@@ -111,3 +118,93 @@ class TestConfigureListener(unittest.TestCase):
                 f.write(policy_doc)
             calls = self.configure(["uvicorn", "--traffic-policy", policy_path])
             self.assertIn(("traffic_policy", policy_doc), calls)
+
+
+class TestLogLevel(unittest.TestCase):
+    def setUp(self):
+        ngrok_logger = logging.getLogger("ngrok")
+        root = logging.getLogger()
+        self.saved = (ngrok_logger.level, list(ngrok_logger.handlers))
+        self.saved_root = (root.level, list(root.handlers))
+        # other test modules configure the root logger when imported
+        ngrok_logger.handlers = []
+        root.handlers = []
+
+    def tearDown(self):
+        ngrok_logger = logging.getLogger("ngrok")
+        root = logging.getLogger()
+        ngrok_logger.level, ngrok_logger.handlers = self.saved
+        root.level, root.handlers = self.saved_root
+        ngrok.log_level("INFO")
+
+    def parse(self, args_str):
+        return ngrok_parser.get_parser().parse_known_args(args_str.split())
+
+    def test_parse(self):
+        self.assertEqual("INFO", self.parse("uvicorn")[0].ngrok_log_level)
+        args, _ = self.parse("uvicorn --ngrok-log-level debug")
+        self.assertEqual("DEBUG", args.ngrok_log_level)
+        args, _ = self.parse("gunicorn --ngrok-log-level=Trace")
+        self.assertEqual("TRACE", args.ngrok_log_level)
+        for bad in ["verbose", "warning", "basic_format", ""]:
+            with self.assertRaises(SystemExit), redirect_stderr(io.StringIO()):
+                self.parse(f"uvicorn --ngrok-log-level={bad}")
+
+    def test_server_log_level_passes_through(self):
+        # uvicorn and gunicorn have their own --log-level, with their own values
+        for server in ["uvicorn", "gunicorn"]:
+            for value in ["warning", "critical", "debug", "trace"]:
+                args, unknown = self.parse(f"{server} app:app --log-level {value}")
+                self.assertEqual(["app:app", "--log-level", value], unknown)
+                self.assertEqual("INFO", args.ngrok_log_level)
+
+    def test_configure_logging(self):
+        expected = {
+            "ERROR": logging.ERROR,
+            "WARN": logging.WARNING,
+            "INFO": logging.INFO,
+            "DEBUG": logging.DEBUG,
+            "TRACE": 5,
+        }
+        self.assertEqual(ngrok_parser.get_log_levels(), list(expected))
+        for level, python_level in expected.items():
+            with self.subTest(level=level), mock.patch.object(
+                ngrok, "log_level"
+            ) as rust_log_level:
+                __main__.configure_logging(level)
+                rust_log_level.assert_called_once_with(level)
+                self.assertEqual(python_level, logging.getLogger("ngrok").level)
+        # only one handler, however often it runs
+        self.assertEqual(1, len(logging.getLogger("ngrok").handlers))
+        # the root logger is left alone
+        root = logging.getLogger()
+        self.assertEqual((self.saved_root[0], []), (root.level, root.handlers))
+
+    def test_no_duplicate_lines(self):
+        stream = io.StringIO()
+        with redirect_stderr(stream):
+            __main__.configure_logging("INFO")  # handler binds stderr now
+        logger = logging.getLogger("ngrok.test")
+        logger.info("before")
+        root_stream = io.StringIO()
+        logging.basicConfig(stream=root_stream)  # the app sets up logging later
+        logger.info("after")
+        self.assertEqual("INFO:ngrok.test:before\n", stream.getvalue())
+        self.assertEqual("INFO:ngrok.test:after\n", root_stream.getvalue())
+
+    def test_debug_reaches_python(self):
+        # a subprocess, since pyo3-log caches logger levels per process
+        script = (
+            "import ngrok; from ngrok import __main__ as m;"
+            "m.configure_logging(sys.argv[1]); ngrok.SessionBuilder()"
+        )
+        for level, expect in [("INFO", False), ("DEBUG", True)]:
+            with self.subTest(level=level):
+                out = subprocess.run(
+                    [sys.executable, "-c", "import sys;" + script, level],
+                    capture_output=True,
+                    text=True,
+                    check=True,
+                ).stderr
+                line = "DEBUG:ngrok.session:SessionBuilder drop"
+                self.assertEqual(expect, line in out, out)

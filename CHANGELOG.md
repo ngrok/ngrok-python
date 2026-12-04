@@ -1,6 +1,8 @@
 ## 1.9.0
 
 - Add `--traffic-policy` (filename of a YAML/JSON Traffic Policy document) and `--pooling-enabled` flags to `ngrok-asgi`. Both were already supported by the underlying listener builders; the CLI just never exposed them.
+- Add `--ngrok-log-level` to the `ngrok-asgi` command (`python -m ngrok`): one of ERROR, WARN, INFO (the default), DEBUG or TRACE, case ignored. It sets the level of the `ngrok` Python logger and calls `ngrok.log_level()`, so `--ngrok-log-level DEBUG` shows ngrok's debug output. `ngrok.log_level()` sets one cap for every Rust crate in the extension, so DEBUG or TRACE also sends records from crates such as muxado and rustls to their own Python loggers, which print them only if the app's logging lets them through. `--log-level` still goes to uvicorn or gunicorn.
+- `ngrok-asgi` no longer calls `logging.basicConfig(level=logging.INFO)`, which set up the root logger for every package. It now prints ngrok's lines through a handler on the `ngrok` logger, which steps aside once the root logger has a handler. An app run under `ngrok-asgi` that logs at INFO through the root logger must now set up logging itself to see those lines.
 
 ## 1.8.0
 

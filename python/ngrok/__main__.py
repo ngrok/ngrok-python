@@ -10,6 +10,37 @@ import sys
 DEFAULT_HOST = "localhost"
 DEFAULT_PORT = "8000"
 
+# pyo3-log hands Rust TRACE records to Python at level 5, below DEBUG.
+TRACE = 5
+PYTHON_LOG_LEVELS = {
+    "ERROR": logging.ERROR,
+    "WARN": logging.WARNING,
+    "INFO": logging.INFO,
+    "DEBUG": logging.DEBUG,
+    "TRACE": TRACE,
+}
+
+
+def configure_logging(level):
+    """Set ngrok's log level without configuring logging for other packages.
+
+    The Rust side drops records below its own cap before they reach Python,
+    so both the cap and the "ngrok" Python logger are set. The cap covers
+    every Rust crate in the extension (such as muxado and rustls), whose
+    records go to their own Python loggers.
+    """
+    ngrok.log_level(level)
+    ngrok_logger = logging.getLogger("ngrok")
+    ngrok_logger.setLevel(PYTHON_LOG_LEVELS[level])
+    if level == "TRACE" and logging.getLevelName(TRACE) == f"Level {TRACE}":
+        logging.addLevelName(TRACE, "TRACE")
+    if not ngrok_logger.handlers:
+        handler = logging.StreamHandler()
+        handler.setFormatter(logging.Formatter("%(levelname)s:%(name)s:%(message)s"))
+        # step aside once the app sets up the root logger, so lines don't print twice
+        handler.addFilter(lambda record: not logging.getLogger().handlers)
+        ngrok_logger.addHandler(handler)
+
 
 def configure_session(args):
     builder = ngrok.SessionBuilder()
@@ -188,11 +219,11 @@ async def bind(parser, args):
 
 
 def main(args):
-    logging.basicConfig(level=logging.INFO)
-
     # argument parsing
     parser = ngrok_parser.get_parser()
     args, unknown = parser.parse_known_args()
+
+    configure_logging(args.ngrok_log_level)
 
     # validation
     if args.config:
