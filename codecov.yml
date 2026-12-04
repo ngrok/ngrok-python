@@ -1,0 +1,14 @@
+# Docs: https://docs.codecov.com/docs/codecov-yaml
+# Measures python/ngrok, not the Rust in src/.
+
+coverage:
+  status:
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true
+
+comment:
+  layout: "diff, files"
