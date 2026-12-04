@@ -200,3 +200,9 @@ $RECYCLE.BIN/
 __pycache__/
 ngrok.abi3.so
 .vscode/
+
+# Test reports (make testcov)
+.coverage
+.coverage.*
+coverage.xml
+junit.xml

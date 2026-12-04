@@ -124,9 +124,12 @@ mypy: develop
 test: develop
 	. $(BIN)/activate && python -m unittest discover test $(test)
 
-# testfast is called by github workflow in ci.yml
 testfast: develop
 	. $(BIN)/activate && py.test -n 4 ./test/test*.py
+
+# testcov is called by github workflow in ci.yml: testfast plus coverage.xml and junit.xml for Codecov
+testcov: develop
+	. $(BIN)/activate && py.test -n 4 --cov --cov-report=xml --cov-report=term --junitxml=junit.xml ./test/test*.py
 
 testpublish:
 	. $(BIN)/activate && maturin publish --repository testpypi

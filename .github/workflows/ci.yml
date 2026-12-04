@@ -63,14 +63,35 @@ jobs:
   test:
     name: Test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write # Codecov upload via OIDC
     steps:
       - uses: actions/checkout@v7.0.1
       - uses: jrobsonchase/direnv-action@v0.7
       - uses: $/.github/workflows/rust-cache
       - name: Run Tests
+        env:
+          NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
         run: |
-          NGROK_AUTHTOKEN=${{ secrets.NGROK_AUTHTOKEN }} make mypy
-          NGROK_AUTHTOKEN=${{ secrets.NGROK_AUTHTOKEN }} make testfast
+          make mypy
+          make testcov
+      # Upload even when tests fail, so failures reach Test Analytics.
+      - name: Upload coverage to Codecov
+        if: ${{ !cancelled() && github.repository == 'ngrok/ngrok-python' }}
+        uses: codecov/codecov-action@v7.1.1
+        with:
+          use_oidc: true
+          files: ./coverage.xml
+          disable_search: true
+      - name: Upload test results to Codecov
+        if: ${{ !cancelled() && github.repository == 'ngrok/ngrok-python' }}
+        uses: codecov/codecov-action@v7.1.1
+        with:
+          use_oidc: true
+          report_type: test_results
+          files: ./junit.xml
+          disable_search: true
 
   build:
     needs:

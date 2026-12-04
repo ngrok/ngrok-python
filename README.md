@@ -5,6 +5,7 @@
 [![MIT licensed][mit-badge]][mit-url]
 [![Apache-2.0 licensed][apache-badge]][apache-url]
 [![Continuous integration][ci-badge]][ci-url]
+[![codecov][codecov-badge]][codecov-url]
 
 [pypi-badge]: https://img.shields.io/pypi/v/ngrok
 [pypi-url]: https://pypi.org/project/ngrok
@@ -16,6 +17,8 @@
 [apache-url]: https://github.com/ngrok/ngrok-rust/blob/main/LICENSE-APACHE
 [ci-badge]: https://github.com/ngrok/ngrok-python/actions/workflows/ci.yml/badge.svg
 [ci-url]: https://github.com/ngrok/ngrok-python/actions/workflows/ci.yml
+[codecov-badge]: https://codecov.io/gh/ngrok/ngrok-python/graph/badge.svg
+[codecov-url]: https://codecov.io/gh/ngrok/ngrok-python
 
 `ngrok-python` is the official Python SDK for ngrok that requires no binaries. Quickly enable secure production-ready connectivity to your applications and services directly from your code.
 
