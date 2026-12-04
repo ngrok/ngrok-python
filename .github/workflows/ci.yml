@@ -30,6 +30,9 @@ on:
       - .editorconfig
       - docs/**
 
+permissions:
+  contents: read
+
 jobs:
   udeps:
     name: Udeps
