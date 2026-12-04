@@ -85,24 +85,29 @@ class FakeSession:
 
 
 class TestConfigureListener(unittest.TestCase):
-    def configure(self, args_str):
+    def configure(self, argv):
         parser = ngrok_parser.get_parser()
-        args, unknown = parser.parse_known_args(args_str.split())
+        args, unknown = parser.parse_known_args(argv)
         session = FakeSession()
         __main__.configure_listener(session, args)
         return session.builder.calls
 
     def test_pooling_enabled_calls_builder(self):
-        self.assertIn(("pooling_enabled", True), self.configure("uvicorn --pooling-enabled"))
+        self.assertIn(
+            ("pooling_enabled", True), self.configure(["uvicorn", "--pooling-enabled"])
+        )
         self.assertNotIn(
-            "pooling_enabled", [call[0] for call in self.configure("uvicorn")]
+            "pooling_enabled", [call[0] for call in self.configure(["uvicorn"])]
         )
 
     def test_traffic_policy_reads_file_and_calls_builder(self):
         policy_doc = "on_http_request:\n  - actions:\n      - type: deny\n"
         with tempfile.TemporaryDirectory() as tmpdir:
+            # A list, not a split string: a temp dir path can contain
+            # whitespace (e.g. a macOS CI runner's home directory), which
+            # would otherwise split into multiple, wrong argv tokens.
             policy_path = os.path.join(tmpdir, "test_policy.yml")
             with open(policy_path, "w", encoding="utf-8") as f:
                 f.write(policy_doc)
-            calls = self.configure(f"uvicorn --traffic-policy {policy_path}")
+            calls = self.configure(["uvicorn", "--traffic-policy", policy_path])
             self.assertIn(("traffic_policy", policy_doc), calls)
