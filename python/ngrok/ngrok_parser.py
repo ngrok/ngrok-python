@@ -5,6 +5,11 @@ def get_pass_through_args():
     return {"host", "port", "uds", "fd", "config", "bind"}
 
 
+def get_log_levels():
+    # the levels ngrok.log_level() accepts
+    return ["ERROR", "WARN", "INFO", "DEBUG", "TRACE"]
+
+
 def get_parser():
     # argument parsing
     parser = argparse.ArgumentParser(
@@ -25,9 +30,11 @@ def get_parser():
         help="Configures the opaque, machine-readable metadata string for this session.",
     )
     parser.add_argument(
-        "--log-level",
+        "--ngrok-log-level",
         default="INFO",
-        help="Set the logging level for the ngrok logger (DEBUG, INFO, WARNING, ERROR, CRITICAL).",
+        type=str.upper,
+        choices=get_log_levels(),
+        help="Log level for ngrok. Defaults to INFO. --log-level still goes to uvicorn or gunicorn.",
     )
 
     # ngrok listener options
