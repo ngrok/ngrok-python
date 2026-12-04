@@ -78,7 +78,7 @@ def configure_listener(session, args):
     if args.scheme:
         builder.scheme(args.scheme)
     if args.traffic_policy:
-        with open(args.traffic_policy, "r") as policy:
+        with open(args.traffic_policy, "r", encoding="utf-8") as policy:
             builder.traffic_policy(policy.read())
     if args.webhook_verification:
         builder.webhook_verification(

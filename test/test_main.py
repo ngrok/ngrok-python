@@ -1,5 +1,6 @@
 from ngrok import __main__, ngrok_parser
 import os
+import tempfile
 import unittest
 
 
@@ -99,10 +100,9 @@ class TestConfigureListener(unittest.TestCase):
 
     def test_traffic_policy_reads_file_and_calls_builder(self):
         policy_doc = "on_http_request:\n  - actions:\n      - type: deny\n"
-        with open("test_policy.yml", "w") as f:
-            f.write(policy_doc)
-        try:
-            calls = self.configure("uvicorn --traffic-policy test_policy.yml")
+        with tempfile.TemporaryDirectory() as tmpdir:
+            policy_path = os.path.join(tmpdir, "test_policy.yml")
+            with open(policy_path, "w", encoding="utf-8") as f:
+                f.write(policy_doc)
+            calls = self.configure(f"uvicorn --traffic-policy {policy_path}")
             self.assertIn(("traffic_policy", policy_doc), calls)
-        finally:
-            os.remove("test_policy.yml")
