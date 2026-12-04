@@ -1,0 +1,37 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# CodeRabbit config: https://docs.coderabbit.ai/reference/configuration
+# Settings not set here fall back to the ngrok org's CodeRabbit settings.
+# Project conventions for reviews come from AGENTS.md / CLAUDE.md.
+inheritance: true
+reviews:
+  profile: chill
+  auto_review:
+    enabled: true
+    drafts: true
+  path_filters:
+    # Generated Sphinx output; the sources are in doc_source/.
+    - "!docs/**"
+    - "!uv.lock"
+    - "!Cargo.lock"
+    - "!flake.lock"
+  path_instructions:
+    - path: "src/**/*.rs"
+      instructions: >-
+        pyo3 bindings over the `ngrok` Rust crate, published as the ngrok
+        PyPI package (semver). Flag panics or `unwrap`/`expect` that could
+        cross into Python, holding the GIL during blocking or async work,
+        and breaking changes to the Python-facing API. API changes should be
+        reflected in python/ngrok/ngrok.pyi.
+    - path: "python/ngrok/ngrok.pyi"
+      instructions: >-
+        Type stubs for the native module. They must match the API exposed
+        from src/*.rs: names, signatures, defaults and return types.
+    - path: "examples/**"
+      instructions: >-
+        Example apps. Review lightly: they should run, stay minimal, and
+        never hardcode an authtoken.
+    - path: ".github/workflows/**"
+      instructions: >-
+        Check for least-privilege `permissions:`, no untrusted input or
+        secrets interpolated into `run:` scripts, and that new or changed
+        actions are pinned through .github/workflows/actions.lock.
