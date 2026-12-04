@@ -276,6 +276,11 @@ ngrok-asgi uvicorn mysite.asgi:application \
 ngrok-asgi uvicorn mysite.asgi:application \
     --uds /tmp/uvicorn.sock
 
+# Using a Traffic Policy document and endpoint pooling
+ngrok-asgi uvicorn mysite.asgi:application \
+    --traffic-policy policy.yml \
+    --pooling-enabled
+
 # Using module name
 python -m ngrok uvicorn mysite.asgi:application \
     --oauth-provider google \
