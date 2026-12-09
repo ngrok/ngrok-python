@@ -63,6 +63,17 @@ jobs:
       - name: Run Clippy
         run: |
           cargo clippy --all-targets --all-features --workspace
+  windows-signing-verifier:
+    name: Windows signing verifier
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install osslsigncode
+        run: sudo apt-get update && sudo apt-get install -y osslsigncode
+      - name: Test the wheel signing and the gate publish.yml runs
+        run: scripts/test-windows-signing.sh
   test:
     name: Test
     runs-on: ubuntu-latest
