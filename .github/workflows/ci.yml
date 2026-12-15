@@ -110,6 +110,9 @@ jobs:
         env:
           NGROK_AUTHTOKEN: ${{ secrets.NGROK_AUTHTOKEN }}
         run: make testcov
+      - name: Run offline tests
+        if: needs.online-tests-gate.outputs.enabled != 'true'
+        run: make testoffline
       # Upload even when tests fail, so failures reach Test Analytics.
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() && github.repository == 'ngrok/ngrok-python' && needs.online-tests-gate.outputs.enabled == 'true' }}

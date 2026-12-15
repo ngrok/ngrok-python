@@ -131,6 +131,11 @@ testfast: develop
 testcov: develop
 	. $(BIN)/activate && py.test -n 4 --cov --cov-report=xml --cov-report=term --junitxml=junit.xml ./test/test*.py
 
+# testoffline is what ci.yml runs when NGROK_AUTHTOKEN isn't available
+# (Dependabot, forks): every test file except the ones that connect to ngrok.
+testoffline: develop
+	. $(BIN)/activate && py.test -n 4 test --ignore=test/test.py --ignore=test/test_connect.py
+
 testpublish:
 	. $(BIN)/activate && maturin publish --repository testpypi
 
