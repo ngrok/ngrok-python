@@ -95,8 +95,6 @@ jobs:
   test:
     name: Test
     needs: online-tests-gate
-    # Type checks still run when the online tests are skipped.
-    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
