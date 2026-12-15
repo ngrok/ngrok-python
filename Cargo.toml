@@ -31,7 +31,7 @@ aws-lc-sys = { version = "=0.41.0", features = ["bindgen"] }
 aws-lc-rs = "=1.17.0"
 
 [build-dependencies]
-prost-build = "0.13.5"
+prost-build = "0.14.6"
 pyo3-build-config = "0.24"
 
 [profile.release]
