@@ -19,8 +19,9 @@ on:
         required: false
         default: false
         type: boolean
-    branches:
-      - '**'
+    # Merge queue branches are covered by the merge_group event below.
+    branches-ignore:
+      - 'gh-readonly-queue/**'
     tags-ignore:
       - '**'
     paths-ignore:
@@ -29,6 +30,8 @@ on:
       - '**/*.gitignore'
       - .editorconfig
       - docs/**
+  merge_group:
+    types: [checks_requested]
 
 permissions:
   contents: read
@@ -79,7 +82,10 @@ jobs:
         env:
           HAS_TOKEN: ${{ secrets.NGROK_AUTHTOKEN != '' }}
           IS_UPSTREAM: ${{ github.repository == 'ngrok/ngrok-python' }}
-          IS_DEPENDABOT: ${{ github.actor == 'dependabot[bot]' && github.ref != 'refs/heads/main' }}
+          # In a merge group the actor is whoever enqueued the PR (possibly
+          # Dependabot auto-merge), but the run uses repo secrets, so never
+          # treat it as a Dependabot run: online tests must run.
+          IS_DEPENDABOT: ${{ github.event_name != 'merge_group' && github.actor == 'dependabot[bot]' && github.ref != 'refs/heads/main' }}
           IS_FORK_PR: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository }}
         run: |
           if [ "$HAS_TOKEN" = true ]; then
