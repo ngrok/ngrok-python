@@ -1,5 +1,5 @@
 aiohttp==3.8.4
-Django==5.2.19
+Django==5.2.20
 Flask==2.2.3
 gunicorn==27.0.1
 Hypercorn==0.16.0
