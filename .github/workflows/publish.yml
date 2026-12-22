@@ -13,9 +13,78 @@ jobs:
       id-token: write # ci.yml's test job: Codecov upload
     with:
       publish: true
+  # App Control's signing rules flag an unsigned native module, so the .pyd
+  # in each Windows wheel is Authenticode-signed before PyPI. This job holds
+  # the signing credentials, from the release environment, whose deployment
+  # rule must admit only main. It runs no build code (no pip, maturin or cargo),
+  # only this repository's scripts, and has no id-token, so it cannot get a
+  # PyPI upload token.
+  sign-windows:
+    name: Sign the Windows wheels
+    needs: ci
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
+      - name: Download the Windows wheels
+        uses: actions/download-artifact@v8.0.2
+        with:
+          pattern: bindings-*-pc-windows-msvc
+          path: unsigned
+          merge-multiple: true
+      # select fails unless there is exactly one wheel for each of
+      # win_amd64, win32 and win_arm64, and prints them in that order.
+      - name: Take out the .pyd files
+        run: |
+          wheels="$(python3 -I scripts/windows-wheel.py select unsigned)"
+          mapfile -t wheels <<< "$wheels"
+          platforms=(win_amd64 win32 win_arm64)
+          for i in 0 1 2; do
+            mkdir -p "pyd/${platforms[i]}"
+            python3 -I scripts/windows-wheel.py extract "${wheels[i]}" "pyd/${platforms[i]}/ngrok.pyd"
+          done
+      # The credentials are set on this step alone. The files are named
+      # rather than globbed, so that one missing fails here.
+      - name: Sign the .pyd files
+        run: >-
+          scripts/sign-windows-pe.sh
+          pyd/win_amd64/ngrok.pyd
+          pyd/win32/ngrok.pyd
+          pyd/win_arm64/ngrok.pyd
+        env:
+          WINDOWS_SIGN_API_KEY: ${{ secrets.WINDOWS_SIGN_API_KEY }}
+          WINDOWS_SIGN_CLIENT_CERT: ${{ secrets.WINDOWS_SIGN_CLIENT_CERT }}
+          WINDOWS_SIGN_CLIENT_CERT_PASSWORD: ${{ secrets.WINDOWS_SIGN_CLIENT_CERT_PASSWORD }}
+          WINDOWS_SIGN_KEY_ALIAS: ${{ vars.WINDOWS_SIGN_KEY_ALIAS }}
+          WINDOWS_SIGN_DESCRIPTION: ngrok Python SDK
+      - name: Put the signed .pyd files back
+        run: |
+          wheels="$(python3 -I scripts/windows-wheel.py select unsigned)"
+          mapfile -t wheels <<< "$wheels"
+          platforms=(win_amd64 win32 win_arm64)
+          mkdir signed
+          for i in 0 1 2; do
+            cp "${wheels[i]}" signed/
+            python3 -I scripts/windows-wheel.py replace "signed/$(basename "${wheels[i]}")" "pyd/${platforms[i]}/ngrok.pyd"
+          done
+      # A new artifact, not the bindings-* ones: a re-run of this job then
+      # still reads the unsigned wheels, and the name sits outside the
+      # bindings-* pattern pypi-publish reads its unsigned wheels by.
+      # overwrite, so a re-run replaces the earlier attempt's upload.
+      - name: Upload the signed wheels
+        uses: actions/upload-artifact@v7.0.2
+        with:
+          name: signed-windows-wheels
+          path: signed/*.whl
+          if-no-files-found: error
+          overwrite: true
   pypi-publish:
     name: Publish to PyPI
-    needs: ci
+    needs: [ci, sign-windows]
     runs-on: ubuntu-latest
     # PyPI trusts this workflow and environment, and issues a short-lived
     # upload token through OIDC. No API token is stored in the repository.
@@ -25,12 +94,23 @@ jobs:
       id-token: write
     steps:
       - uses: actions/checkout@v7.0.1
+        with:
+          persist-credentials: false
       - name: Download wheels
         uses: actions/download-artifact@v8.0.2
         with:
           pattern: bindings-*
-          path: dist
+          path: unsigned
           merge-multiple: true
+      - name: Download the signed Windows wheels
+        uses: actions/download-artifact@v8.0.2
+        with:
+          name: signed-windows-wheels
+          path: signed
+      # Takes every wheel but the Windows ones from the build, and the
+      # Windows ones from sign-windows.
+      - name: Assemble the wheels
+        run: python3 -I scripts/windows-wheel.py assemble unsigned signed dist
       - name: Check wheels
         run: |
           # PyPI does not accept FreeBSD wheels.
@@ -43,6 +123,15 @@ jobs:
               *) echo "::error::$wheel is not version ${version}"; exit 1 ;;
             esac
           done
+      - name: Install osslsigncode
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends osslsigncode
+      # Fails, before anything is uploaded, unless each Windows wheel in dist
+      # matches its RECORD and holds a .pyd with exactly one timestamped
+      # signature by WINDOWS_EXPECTED_SUBJECT that chains to a trusted root.
+      - name: Verify the Windows wheels
+        run: scripts/verify-windows-wheels.sh dist
+        env:
+          WINDOWS_EXPECTED_SUBJECT: ${{ vars.WINDOWS_EXPECTED_SUBJECT }}
       - name: Publish
         uses: pypa/gh-action-pypi-publish@v1.14.3
         with:
