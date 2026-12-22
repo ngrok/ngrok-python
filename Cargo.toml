@@ -20,7 +20,7 @@ once_cell = {version = "1.21"}
 pyo3 = { version = "0.22", features = ["abi3", "abi3-py310", "extension-module", "multiple-pymethods", "experimental-async", "gil-refs", "generate-import-lib"]}
 pyo3-async-runtimes = { version = "0.22", features = ["attributes", "tokio-runtime"] }
 pyo3-log = { version = "0.11" }
-parking_lot = "0.12.1"
+parking_lot = "0.13.0"
 regex = "1.9.5"
 rustls = "0.23.25"
 rustls-pemfile = "2.0.0"
