@@ -32,7 +32,7 @@ aws-lc-rs = "=1.17.0"
 
 [build-dependencies]
 prost-build = "0.14.6"
-pyo3-build-config = "0.24"
+pyo3-build-config = "0.30"
 
 [profile.release]
 lto = true
