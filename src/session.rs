@@ -69,7 +69,8 @@ lazy_static! {
     static ref AUTH_TOKEN: SyncMutex<Option<String>> = SyncMutex::new(None);
 }
 
-/// Set the default auth token to use for any future sessions.
+/// Set the default credential for future sessions. Use an access token with
+/// the ``tunnel:start`` scope.
 #[pyfunction]
 #[allow(dead_code)]
 pub fn set_auth_token(authtoken: String) {
@@ -178,15 +179,14 @@ impl SessionBuilder {
         }
     }
 
-    /// Configures the session to authenticate with the provided authtoken. You
-    /// can `find your existing authtoken`_ or `create a new one`_ in the ngrok
-    /// dashboard.
+    /// Configures the session to authenticate with the provided credential.
+    /// Use an access token with the ``tunnel:start`` scope. Create one on the
+    /// `Access Tokens page`_ of the ngrok dashboard.
     ///
-    /// See the `authtoken parameter in the ngrok docs`_ for additional details.
+    /// See `access tokens in the ngrok docs`_ for additional details.
     ///
-    /// .. _find your existing authtoken: https://dashboard.ngrok.com/get-started/your-authtoken
-    /// .. _create a new one: https://dashboard.ngrok.com/tunnels/authtokens
-    /// .. _authtoken parameter in the ngrok docs: https://ngrok.com/docs/ngrok-agent/config#authtoken
+    /// .. _Access Tokens page: https://dashboard.ngrok.com/access-tokens
+    /// .. _access tokens in the ngrok docs: https://ngrok.com/docs/iam/access-tokens
     pub fn authtoken(mut self_: PyRefMut<Self>, authtoken: String) -> PyRefMut<Self> {
         self_.set(|b| {
             b.authtoken(authtoken);

@@ -18,7 +18,7 @@ def get_parser():
     # ngrok session options
     parser.add_argument(
         "--authtoken",
-        help="Ngrok authtoken, otherwise uses NGROK_AUTH_TOKEN environment variable",
+        help="ngrok access token with the tunnel:start scope, otherwise uses NGROK_AUTHTOKEN environment variable",
     )
     parser.add_argument(
         "--session-metadata",

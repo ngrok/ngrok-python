@@ -35,7 +35,7 @@ pip install ngrok
 # Quickstart
 
 1. [Install `ngrok-python`](#installation)
-2. Export your [authtoken from the ngrok dashboard](https://dashboard.ngrok.com/get-started/your-authtoken) as `NGROK_AUTHTOKEN` in your terminal
+2. Create an access token with the `tunnel:start` scope on the [Access Tokens page](https://dashboard.ngrok.com/access-tokens) of the ngrok dashboard, and export it as `NGROK_AUTHTOKEN` in your terminal
 3. Add the following code to your application to establish connectivity via the [forward method](https://github.com/ngrok/ngrok-python/blob/main/examples/ngrok-forward-minimal.py) through port `9000` on `localhost`:
 
     ```python
@@ -86,7 +86,7 @@ A full quickstart guide and API reference can be found in the [ngrok-python docu
 
 ### Authentication
 
-To use most of ngrok's features, you'll need an authtoken. To obtain one, sign up for free at [ngrok.com](https://dashboard.ngrok.com/signup) and retrieve it from the [authtoken page in your ngrok dashboard](https://dashboard.ngrok.com/get-started/your-authtoken). Once you have copied your authtoken, you can reference it in several ways.
+To use the SDK, you'll need an access token with the `tunnel:start` scope. To get one, sign up for free at [ngrok.com](https://dashboard.ngrok.com/signup) and create an access token on the [Access Tokens page](https://dashboard.ngrok.com/access-tokens) of your ngrok dashboard. Once you have copied your access token, you can reference it in several ways.
 
 You can set it in the `NGROK_AUTHTOKEN` environment variable and pass `authtoken_from_env=True` to the [forward](https://ngrok.github.io/ngrok-python/module.html) method:
 
@@ -94,7 +94,7 @@ You can set it in the `NGROK_AUTHTOKEN` environment variable and pass `authtoken
 ngrok.forward(authtoken_from_env=True, ...)
 ```
 
-Or pass the authtoken directly to the [forward](https://ngrok.github.io/ngrok-python/module.html) method:
+Or pass the access token directly to the [forward](https://ngrok.github.io/ngrok-python/module.html) method:
 
 ```python
 ngrok.forward(authtoken=token, ...)
@@ -413,7 +413,7 @@ dual licensed as above, without any additional terms or conditions.
 # Development: Getting Started
 
 **Prerequisites:**
-- a valid Ngrok `authtoken`
+- an ngrok access token with the `tunnel:start` scope
 -  `make` available in your PATH
 
 1. Update [Cargo.toml](./Cargo.toml) with the _latest supported_ ```ngrok = { version = "=VERSION_HERE" }``` from [ngrok-rust](https://github.com/ngrok/ngrok-rust/blob/main/ngrok/Cargo.toml#L3). `ngrok-rust` is used for the bindings in [src/rust_files_here.rs](./src)

@@ -1,5 +1,7 @@
 ## 1.9.0
 
+- Recommend access tokens with the `tunnel:start` scope instead of authtokens in the README and the `SessionBuilder.authtoken` docs. Pass the access token through the same `authtoken` options or the `NGROK_AUTHTOKEN` environment variable. Authtokens still work.
+- Fix the `ngrok-asgi --authtoken` help text, which named `NGROK_AUTH_TOKEN` instead of `NGROK_AUTHTOKEN`.
 - Add `--traffic-policy` (filename of a YAML/JSON Traffic Policy document) and `--pooling-enabled` flags to `ngrok-asgi`. Both were already supported by the underlying listener builders; the CLI just never exposed them.
 
 ## 1.8.0
