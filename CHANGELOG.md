@@ -1,8 +1,11 @@
 ## 1.9.0
 
 - Update the ngrok crate to 0.19.2-rc.1 and muxado to 0.5.5-rc.1. A session now closes and reconnects when a heartbeat reply doesn't arrive within the heartbeat interval plus tolerance, or when the heartbeat stream fails. Before, a connection that stopped answering heartbeats without erroring, such as a half-open TCP connection, was never closed, and its listeners stopped receiving connections.
-- A `SessionBuilder.handle_heartbeat` handler is now called once with no arguments when a heartbeat is missed, as the session closes. A slow handler no longer delays heartbeats, and an exception it raises is logged instead of stopping the handler from being called again.
+- A `SessionBuilder.handle_heartbeat` handler is now called once with no arguments when a heartbeat reply doesn't arrive in time, as the session closes, instead of repeatedly. An exception it raises is logged as a warning instead of stopping the handler from being called again.
+- `heartbeat_tolerance(0)` is now treated as 1 second when deciding a heartbeat was missed.
+- `root_cas("host")` now uses whichever of the host's root certificates load, and fails only if none do.
 - Update aws-lc-rs to 1.20.0 and aws-lc-sys to 0.48.0, which rustls 0.23.46 and later need.
+- Drop the unused `rustls-pemfile` dependency.
 - Add `--traffic-policy` (filename of a YAML/JSON Traffic Policy document) and `--pooling-enabled` flags to `ngrok-asgi`. Both were already supported by the underlying listener builders; the CLI just never exposed them.
 
 ## 1.8.0

@@ -731,7 +731,7 @@ class TestNgrok(unittest.IsolatedAsyncioTestCase):
         global test_latency
         disconn_addr = None
 
-        def on_heartbeat(latency):
+        def on_heartbeat(latency=None):
             global test_latency
             test_latency = latency
 
