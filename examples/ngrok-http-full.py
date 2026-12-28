@@ -25,8 +25,11 @@ def on_update(version, permit_major_version):
     )
 
 
-def on_heartbeat(latency):
-    print(f"heartbeat, latency: {latency} milliseconds")
+def on_heartbeat(latency=None):
+    if latency is None:
+        print("heartbeat missed, reconnecting")
+    else:
+        print(f"heartbeat, latency: {latency} milliseconds")
 
 
 def on_disconnection(addr, error):
