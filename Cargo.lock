@@ -1008,9 +1008,9 @@ checksum = "defc4c55412d89136f966bbb339008b474350e5e6e78d2714439c386b3137a03"
 
 [[package]]
 name = "muxado"
-version = "0.5.5-rc.1"
+version = "0.5.5"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "cbf5e79df6ab46ec0a40f621a24c45cd1898df350b9e58c8580c8766d1ba9aed"
+checksum = "23f71b82dd999d9ccefa3ee3e0e7b875ec00a32f61b4ff8377f21512b9f0dc05"
 dependencies = [
  "async-trait",
  "awaitdrop",
@@ -1027,9 +1027,9 @@ dependencies = [
 
 [[package]]
 name = "ngrok"
-version = "0.19.2-rc.1"
+version = "0.19.2"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8e863153217ee40361ef2ccdc43b89fc2a6d65eb228b84316e94120d66d502fa"
+checksum = "4cad511fc7242a540d857b4bc0be74fcba1fbc9b2e18ee8c3813465b00095bc0"
 dependencies = [
  "arc-swap",
  "async-trait",
