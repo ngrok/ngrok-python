@@ -507,10 +507,11 @@ impl SessionBuilder {
     }
 
     /// Call the provided handler whenever a heartbeat response is received,
-    /// with the latency in milliseconds.
+    /// with the latency in milliseconds. When a heartbeat is missed, it is
+    /// called once with no arguments as the session closes to reconnect.
     ///
-    /// If the handler returns an error, the heartbeat task will exit, resulting
-    /// in the session eventually dying as well.
+    /// If the handler raises, the error is logged and the handler keeps being
+    /// called. A slow handler does not delay heartbeats.
     pub fn handle_heartbeat(self_: PyRefMut<'_, Self>, handler: PyObject) -> PyRefMut<'_, Self> {
         self_.set(|b| {
             b.handle_heartbeat(move |latency: Option<Duration>| {
