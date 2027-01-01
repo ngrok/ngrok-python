@@ -18,9 +18,9 @@ workflows:
         - 'actions/checkout@v7.0.1'
         - 'actions/github-script@v9.0.0'
         - 'actions/upload-artifact@v7.0.2'
-        - 'codecov/codecov-action@v7.1.1'
+        - 'codecov/codecov-action@v7.2.0'
         - 'jrobsonchase/direnv-action@v0.7'
-        - 'vmactions/freebsd-vm@v1.6.0'
+        - 'vmactions/freebsd-vm@v1.6.2'
     '.github/workflows/publish.yml':
         - 'actions/checkout@v7.0.1'
         - 'actions/download-artifact@v8.0.2'
@@ -83,9 +83,9 @@ dependencies:
         commit: 'sha1-daddc62a2e67d1decb56e028c9fa68344b9b7c2a'
         owner_id: 36824654
         repo_id: 212301524
-    'codecov/codecov-action@v7.1.1':
-        ref: 'v7.1.1'
-        commit: 'sha1-303a32d7a59b442fa8d48b6a1cc6825c09c847a5'
+    'codecov/codecov-action@v7.2.0':
+        ref: 'v7.2.0'
+        commit: 'sha1-84b928902c8a96b3233d9019a0c1384c2a593d32'
         owner_id: 8226205
         repo_id: 200299178
         uses:
@@ -115,8 +115,8 @@ dependencies:
         repo_id: 178055147
         uses:
             - 'actions/setup-python@a309ff8b426b58ec0e2a45f0f869d46889d02405'
-    'vmactions/freebsd-vm@v1.6.0':
-        ref: 'v1.6.0'
-        commit: 'sha1-811efaaac0668df8bfb8308c3ec997b5ab50037b'
+    'vmactions/freebsd-vm@v1.6.2':
+        ref: 'v1.6.2'
+        commit: 'sha1-6039daf7922cbb2e6f15e364505b13e777a06c45'
         owner_id: 71690866
         repo_id: 300290246
