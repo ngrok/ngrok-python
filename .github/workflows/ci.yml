@@ -133,14 +133,14 @@ jobs:
       # Upload even when tests fail, so failures reach Test Analytics.
       - name: Upload coverage to Codecov
         if: ${{ !cancelled() && github.repository == 'ngrok/ngrok-python' && needs.online-tests-gate.outputs.enabled == 'true' }}
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           use_oidc: true
           files: ./coverage.xml
           disable_search: true
       - name: Upload test results to Codecov
         if: ${{ !cancelled() && github.repository == 'ngrok/ngrok-python' && needs.online-tests-gate.outputs.enabled == 'true' }}
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           use_oidc: true
           report_type: test_results
@@ -209,7 +209,7 @@ jobs:
       - uses: actions/checkout@v7.0.1
       - name: Build
         id: build
-        uses: vmactions/freebsd-vm@v1.6.0
+        uses: vmactions/freebsd-vm@v1.6.2
         env:
           RUSTUP_HOME: /usr/local/rustup
           CARGO_HOME: /usr/local/cargo
